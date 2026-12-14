@@ -1,0 +1,19 @@
+name = "soigia-backend"
+main = "src/index.js"
+compatibility_date = "2026-12-14"
+
+# Backend tu kiem tra gia moi 15 phut, ke ca khi app iOS da dong.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "soigia-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+DATA_PROVIDER_NAME = "Backend Soi Giá Thật"
+APNS_BUNDLE_ID = "com.hoangda.soigia"
+APNS_ENVIRONMENT = "development"
+# DATA_PROVIDER_URL dat bang secret/vars khi deploy, vi du:
+# DATA_PROVIDER_URL = "https://api-du-lieu-hop-le.example/product"
