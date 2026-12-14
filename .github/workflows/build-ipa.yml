@@ -1,0 +1,51 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore app icon
+        run: |
+          cat icon-parts/AppIcon-*.b64 | base64 -d > SoiGia/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+          ls -lh SoiGia/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild \
+            -project SoiGia.xcodeproj \
+            -scheme SoiGia \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/SoiGia.app"
+          test -d "$APP_PATH"
+          rm -rf Payload SoiGia-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r SoiGia-unsigned.ipa Payload
+          ls -lh SoiGia-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoiGia-unsigned-ipa
+          path: SoiGia-unsigned.ipa
+          if-no-files-found: error
